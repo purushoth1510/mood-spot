@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Results — MoodSpot</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <!-- Leaflet (for map) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+<body>
+  <main class="results-container">
+    <div class="controls-top">
+      <button id="backBtn" class="small">← Back</button>
+      <div id="locationInfo" class="location-info"></div>
+    </div>
+
+    <div class="content">
+      <div id="map" class="map"></div>
+      <div id="cards" class="cards"></div>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // result.html expects 'placesResult' stored in localStorage by app.js
+    const stored = localStorage.getItem('placesResult');
+    const meta = JSON.parse(localStorage.getItem('moodMeta') || '{}');
+    if (!stored) {
+      document.body.innerHTML = '<div class="empty">No results found — try again from the home page.</div>';
+      throw new Error("No local results");
+    }
+    const data = JSON.parse(stored);
+
+    // parse user's lat/lng passed in moodMeta
+    const userLat = meta.lat;
+    const userLng = meta.lng;
+    document.getElementById('locationInfo').innerText = `Mood: ${meta.mood} — Showing nearby places`;
+
+    // Initialize map
+    const map = L.map('map').setView([userLat, userLng], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // user marker
+    const userMarker = L.circleMarker([userLat, userLng], { radius:8, color:'#ffeb3b' }).addTo(map).bindPopup('You are here');
+
+    const cardsEl = document.getElementById('cards');
+    const features = data.features || [];
+
+    if (features.length === 0) {
+      cardsEl.innerHTML = '<div class="no-results">No places found nearby. Try a different mood or expand search radius.</div>';
+    }
+
+    features.forEach((f, idx) => {
+      const prop = f.properties || {};
+      const name = prop.name || 'Unnamed';
+      const addr = prop.address_line1 || prop.formatted || '';
+      const lat = f.geometry.coordinates[1];
+      const lng = f.geometry.coordinates[0];
+
+      // create card
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `<h3>${name}</h3><p class="addr">${addr}</p><p class="meta">Category: ${prop.categories ? Object.values(prop.categories).join(', ') : (prop.category || 'N/A')}</p>
+        <button class="goto small">Show on map</button>
+      `;
+      cardsEl.appendChild(card);
+
+      // marker
+      const marker = L.marker([lat, lng]).addTo(map).bindPopup(`<b>${name}</b><br>${addr}`);
+
+      card.querySelector('.goto').addEventListener('click', () => {
+        map.setView([lat, lng], 14, { animate: true });
+        marker.openPopup();
+      });
+    });
+
+    // back button
+    document.getElementById('backBtn').addEventListener('click', () => {
+      window.location.href = '/';
+    });
+  </script>
+</body>
+</html>

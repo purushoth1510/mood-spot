@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MoodSpot — Find places by mood</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="hero">
+    <!-- hero background uses your uploaded image path (will be transformed on host) -->
+    <div class="hero-overlay">
+      <h1>Find your <span class="neon">MoodSpot</span></h1>
+      <p class="subtitle">Choose your mood — we’ll show nearby spots to spend time (≈1 hour travel)</p>
+
+      <div class="mood-row">
+        <button class="mood-btn" data-mood="happy">😊 Happy</button>
+        <button class="mood-btn" data-mood="calm">🧘 Calm</button>
+        <button class="mood-btn" data-mood="romantic">😍 Romantic</button>
+        <button class="mood-btn" data-mood="adventurous">🤠 Adventurous</button>
+        <button class="mood-btn" data-mood="sad">🙁 Sad</button>
+      </div>
+
+      <div class="radius-row">
+        <label for="radiusSelect">Search radius:</label>
+        <select id="radiusSelect" aria-label="Search radius">
+          <option value="5000">5 km</option>
+          <option value="15000">15 km</option>
+          <option value="60000" selected>60 km</option>
+          <option value="120000">120 km</option>
+        </select>
+        <small class="hint">(Larger radius shows more results)</small>
+      </div>
+
+      <p class="hint">We auto-detect your location (you can allow or type manually in results)</p>
+    </div>
+  </header>
+
+  <script src="/static/app.js"></script>
+  <script>
+    // expose GEO key to client for fallback geocoding (only for local/dev use)
+    window.__GEO_KEY = "{{ GEO_KEY }}";
+  </script>
+</body>
+</html>
